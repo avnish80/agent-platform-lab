@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ns-helper
+  namespace: team-a
+  labels:
+    app: ns-helper
+spec:
+  selector:
+    app: ns-helper
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

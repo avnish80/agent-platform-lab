@@ -1,0 +1,40 @@
+# Builds the curated agent base image outside the lab (the lab cannot download Python packages),
+# smoke-tests the ns-helper agent on it, then pushes it to GHCR.
+name: base-image
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'base-image/**'
+      - 'agents/**'
+      - '.github/workflows/base-image.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the base image
+        run: docker build -t agent-base:ci base-image
+
+      - name: Show the resolved package versions
+        run: docker run --rm agent-base:ci cat /opt/requirements.lock
+
+      - name: Smoke-test the ns-helper agent on the base image
+        run: docker run --rm -v "$PWD/agents/ns-helper:/src:ro" -w /src agent-base:ci python selftest.py
+
+      - name: Push to GHCR
+        run: |
+          IMG="ghcr.io/${{ github.repository_owner }}/agent-base"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag agent-base:ci "$IMG:0.1"
+          docker tag agent-base:ci "$IMG:0.1.${{ github.run_number }}"
+          docker push "$IMG:0.1"
+          docker push "$IMG:0.1.${{ github.run_number }}"
+          echo "Pushed $IMG:0.1 and $IMG:0.1.${{ github.run_number }}"

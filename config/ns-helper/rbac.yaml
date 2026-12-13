@@ -1,0 +1,31 @@
+# The agent's identity: its own ServiceAccount, allowed to read pods and events
+# in team-a and nothing else.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ns-helper
+  namespace: team-a
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ns-helper-read
+  namespace: team-a
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "events"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ns-helper-read
+  namespace: team-a
+subjects:
+  - kind: ServiceAccount
+    name: ns-helper
+    namespace: team-a
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ns-helper-read

@@ -1,0 +1,20 @@
+# One manual build of ns-helper using the existing build-and-release Task on yelb-vks.
+# Create it with "kubectl create -f" (generateName does not work with apply).
+apiVersion: tekton.dev/v1
+kind: TaskRun
+metadata:
+  generateName: ns-helper-
+  namespace: ci
+spec:
+  taskRef:
+    name: build-and-release
+  params:
+    - name: app-repo
+      value: demo/ns-helper
+    - name: config-repo
+      value: demo/ns-helper-config
+    - name: image
+      value: 10.150.4.10/apps/ns-helper
+  podTemplate:
+    nodeSelector:
+      node.cluster.x-k8s.io/pool: ci

@@ -1,0 +1,7 @@
+# Approved framework set for code-first agents. Change versions here, not in agent repos.
+langchain>=1.0,<2
+langgraph>=1.0,<2
+langchain-openai>=1.0,<2
+fastapi>=0.115
+uvicorn>=0.30
+kubernetes>=31

@@ -1,0 +1,19 @@
+# Registers genai-cpu-01 (in the genai-poc namespace) with the org2-argo instance,
+# the same way yelb-vks is registered in vcf-gitops-yelb.
+apiVersion: argocd-service.vsphere.vmware.com/v1alpha1
+kind: ManagedEntity
+metadata:
+  name: genai-cpu-01
+  namespace: org2-ns1-mrrtd
+  labels:
+    platform: agents
+spec:
+  clusterName: genai-cpu-01
+  targetRef:
+    apiGroup: cluster.x-k8s.io
+    kind: Cluster
+    name: genai-cpu-01
+    namespace: genai-poc
+    project: default-project
+  secretLabels:
+    platform: agents

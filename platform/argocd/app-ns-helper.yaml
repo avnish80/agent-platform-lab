@@ -1,0 +1,25 @@
+# Deploys whatever image tag Tekton last wrote into the GitLab config repo.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ns-helper
+  namespace: org2-ns1-mrrtd
+  labels:
+    platform: agents
+spec:
+  project: default
+  source:
+    repoURL: http://40.60.0.17/demo/ns-helper-config.git
+    targetRevision: main
+    path: .
+    directory:
+      include: '*.yaml'
+  destination:
+    name: genai-cpu-01
+    namespace: team-a
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

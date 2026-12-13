@@ -1,0 +1,73 @@
+# Tekton rewrites the image line below after every build; Argo CD then rolls it out.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ns-helper
+  namespace: team-a
+  labels:
+    app: ns-helper
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ns-helper
+  template:
+    metadata:
+      labels:
+        app: ns-helper
+    spec:
+      serviceAccountName: ns-helper
+      imagePullSecrets:
+        - name: harbor-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: 10.150.4.10/apps/ns-helper:initial
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            # Direct to llama.cpp for now; this becomes the gateway URL later.
+            - name: LLM_BASE_URL
+              value: http://llm-cpu.ai-inference.svc.cluster.local:8000/v1
+            - name: LLM_MODEL
+              value: qwen3-4b
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
